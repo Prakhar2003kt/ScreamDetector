@@ -28,41 +28,59 @@ def index():
 
 @app.route('/analyze', methods=['POST'])
 def analyze_audio():
-    if 'audio' not in request.files:
-        return jsonify({'error': 'No audio file provided'}), 400
-    
-    file = request.files['audio']
-    if file.filename == '':
-        return jsonify({'error': 'No selected file'}), 400
-    
-    if not allowed_file(file.filename):
-        return jsonify({'error': 'Invalid file type'}), 400
-
+    """Handle audio file upload and analysis"""
     try:
-        filename = secure_filename(file.filename)
-        filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-        file.save(filepath)
+        if 'audio' not in request.files:
+            return jsonify({'error': 'No audio file provided'}), 400
 
-        # Process audio and extract features
-        features = process_audio(filepath)
-        
-        # Make prediction
-        prediction, confidence = predict_scream(features)
-        
-        # Clean up
-        os.remove(filepath)
-        
-        return jsonify({
-            'result': prediction,
-            'confidence': float(confidence),
-            'status': 'success'
-        })
+        file = request.files['audio']
+        if file.filename == '':
+            return jsonify({'error': 'No selected file'}), 400
+
+        if not allowed_file(file.filename):
+            return jsonify({'error': f'Invalid file type. Supported formats: {", ".join(ALLOWED_EXTENSIONS)}'}), 400
+
+        try:
+            filename = secure_filename(file.filename)
+            filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+            file.save(filepath)
+
+            # Process audio and extract features
+            try:
+                features = process_audio(filepath)
+            except ValueError as e:
+                return jsonify({'error': str(e)}), 400
+            except Exception as e:
+                logger.error(f"Error processing audio: {str(e)}")
+                return jsonify({'error': 'Error processing audio file. Please ensure the file is not corrupted.'}), 500
+
+            # Make prediction
+            try:
+                prediction, confidence = predict_scream(features)
+            except Exception as e:
+                logger.error(f"Error making prediction: {str(e)}")
+                return jsonify({'error': 'Error analyzing audio content'}), 500
+
+            # Clean up
+            try:
+                os.remove(filepath)
+            except Exception as e:
+                logger.warning(f"Failed to remove temporary file {filepath}: {str(e)}")
+
+            return jsonify({
+                'result': prediction,
+                'confidence': float(confidence),
+                'status': 'success'
+            })
+
+        except Exception as e:
+            logger.error(f"Error saving or processing file: {str(e)}")
+            return jsonify({'error': 'Error processing audio file'}), 500
 
     except Exception as e:
-        logger.error(f"Error processing audio: {str(e)}")
-        return jsonify({'error': 'Error processing audio file'}), 500
+        logger.error(f"Unexpected error: {str(e)}")
+        return jsonify({'error': 'An unexpected error occurred'}), 500
 
 @app.errorhandler(413)
 def too_large(e):
     return jsonify({'error': 'File is too large'}), 413
-
