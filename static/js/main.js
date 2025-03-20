@@ -6,25 +6,31 @@ document.addEventListener('DOMContentLoaded', function() {
     const confidenceText = document.getElementById('confidenceText');
     const errorDiv = document.getElementById('error');
     const analyzeBtn = document.getElementById('analyzeBtn');
+    const loading = document.getElementById('loading');
 
     form.addEventListener('submit', async function(e) {
         e.preventDefault();
-        
+
         const fileInput = document.getElementById('audioFile');
         const file = fileInput.files[0];
-        
+
         if (!file) {
             showError('Please select an audio file');
             return;
         }
 
+        // Hide previous results/errors
+        results.classList.add('d-none');
+        errorDiv.classList.add('d-none');
+
+        // Show loading state
+        loading.classList.remove('d-none');
+        analyzeBtn.disabled = true;
+
         const formData = new FormData();
         formData.append('audio', file);
 
         try {
-            analyzeBtn.disabled = true;
-            analyzeBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Analyzing...';
-            
             const response = await fetch('/analyze', {
                 method: 'POST',
                 body: formData
@@ -40,27 +46,28 @@ document.addEventListener('DOMContentLoaded', function() {
         } catch (error) {
             showError('Network error or server unavailable');
         } finally {
+            loading.classList.add('d-none');
             analyzeBtn.disabled = false;
-            analyzeBtn.innerHTML = '<i class="fa fa-analyze"></i> Analyze Audio';
         }
     });
 
     function showResults(data) {
         errorDiv.classList.add('d-none');
         results.classList.remove('d-none');
-        
+
         const isScream = data.result;
         resultAlert.className = `alert ${isScream ? 'alert-danger' : 'alert-success'}`;
-        
+
         resultText.textContent = isScream ? 
             '⚠️ Scream Detected!' : 
             '✅ No Scream Detected';
-        
+
         confidenceText.textContent = `Confidence: ${(data.confidence * 100).toFixed(2)}%`;
     }
 
     function showError(message) {
         results.classList.add('d-none');
+        loading.classList.add('d-none');
         errorDiv.classList.remove('d-none');
         errorDiv.textContent = message;
     }
