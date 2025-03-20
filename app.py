@@ -3,7 +3,7 @@ import logging
 from flask import Flask, render_template, request, jsonify
 from werkzeug.utils import secure_filename
 from audio_processor import process_audio
-from ml_model import predict_scream
+from ml_model import model, predict_scream
 
 # Configure logging
 logging.basicConfig(level=logging.DEBUG)
@@ -21,6 +21,14 @@ app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max file size
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+# Load the trained model at startup
+try:
+    model.load_model()
+    logger.info("Model loaded successfully")
+except Exception as e:
+    logger.error(f"Error loading model: {str(e)}")
+    logger.warning("App will start but predictions may not work correctly")
 
 @app.route('/')
 def index():
@@ -48,6 +56,7 @@ def analyze_audio():
             # Process audio and extract features
             try:
                 features = process_audio(filepath)
+                logger.debug(f"Extracted features shape: {features.shape}")
             except ValueError as e:
                 return jsonify({'error': str(e)}), 400
             except Exception as e:
@@ -57,6 +66,7 @@ def analyze_audio():
             # Make prediction
             try:
                 prediction, confidence = predict_scream(features)
+                logger.debug(f"Prediction: {prediction}, Confidence: {confidence:.4f}")
             except Exception as e:
                 logger.error(f"Error making prediction: {str(e)}")
                 return jsonify({'error': 'Error analyzing audio content'}), 500

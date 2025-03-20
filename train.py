@@ -2,8 +2,11 @@ import os
 import numpy as np
 from audio_processor import extract_features
 from ml_model import train_model
+from sklearn.preprocessing import LabelEncoder
+from tensorflow.keras.utils import to_categorical
 import logging
 
+# Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
@@ -16,34 +19,44 @@ def load_dataset(scream_dir, non_scream_dir):
     labels = []
 
     # Process scream audio files
+    logger.info("Processing scream audio files...")
     for filename in os.listdir(scream_dir):
         if filename.endswith(('.wav', '.mp3', '.ogg')):
             try:
                 filepath = os.path.join(scream_dir, filename)
                 feature_vector = extract_features(filepath)
-                features.append(feature_vector.flatten())
+                features.append(feature_vector)
                 labels.append(1)  # 1 for scream
+                logger.debug(f"Processed scream file: {filename}")
             except Exception as e:
                 logger.error(f"Error processing {filename}: {str(e)}")
 
     # Process non-scream audio files
+    logger.info("Processing non-scream audio files...")
     for filename in os.listdir(non_scream_dir):
         if filename.endswith(('.wav', '.mp3', '.ogg')):
             try:
                 filepath = os.path.join(non_scream_dir, filename)
                 feature_vector = extract_features(filepath)
-                features.append(feature_vector.flatten())
+                features.append(feature_vector)
                 labels.append(0)  # 0 for non-scream
+                logger.debug(f"Processed non-scream file: {filename}")
             except Exception as e:
                 logger.error(f"Error processing {filename}: {str(e)}")
 
-    return np.array(features), np.array(labels)
+    features = np.array(features)
+    labels = np.array(labels)
+
+    # Convert labels to categorical
+    le = LabelEncoder()
+    labels = le.fit_transform(labels)
+    labels = to_categorical(labels)
+
+    return features, labels
 
 def main():
     """
     Main training function
-    Usage: Place scream audio files in 'dataset/scream' directory
-           and non-scream audio files in 'dataset/non_scream' directory
     """
     logger.info("Starting model training...")
 
@@ -52,10 +65,8 @@ def main():
     non_scream_dir = 'dataset/non_scream/negative'
 
     # Check if dataset exists
-    if not os.listdir(scream_dir) or not os.listdir(non_scream_dir):
-        logger.error("Dataset directories are empty. Please add audio files to:")
-        logger.error(f"Scream audio files: {scream_dir}")
-        logger.error(f"Non-scream audio files: {non_scream_dir}")
+    if not os.path.exists(scream_dir) or not os.path.exists(non_scream_dir):
+        logger.error("Dataset directories not found!")
         return
 
     # Load and process dataset
@@ -67,8 +78,7 @@ def main():
         return
 
     logger.info(f"Dataset loaded: {len(features)} samples")
-    logger.info(f"Scream samples: {np.sum(labels)}")
-    logger.info(f"Non-scream samples: {len(labels) - np.sum(labels)}")
+    logger.info(f"Feature vector shape: {features.shape}")
 
     # Train model
     logger.info("Training model...")
