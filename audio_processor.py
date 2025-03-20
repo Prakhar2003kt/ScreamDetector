@@ -5,9 +5,10 @@ import os
 
 logger = logging.getLogger(__name__)
 
-def process_audio(file_path, sr=22050, duration=5):
+def extract_features(file_path, mfcc=True, chroma=True, mel=True):
     """
-    Process audio file and extract MFCC features
+    Extract features from audio files using librosa
+    Based on the provided implementation
     """
     try:
         # Validate file exists
@@ -17,9 +18,8 @@ def process_audio(file_path, sr=22050, duration=5):
         logger.info(f"Processing audio file: {file_path}")
 
         # Load audio file
-        logger.debug(f"Loading audio with sample rate {sr} Hz and duration {duration}s")
         try:
-            y, sr = librosa.load(file_path, sr=sr, duration=duration)
+            y, sr = librosa.load(file_path, mono=True)
         except Exception as e:
             logger.error(f"Error loading audio file: {str(e)}")
             raise ValueError("Failed to load audio file. Please ensure it's a valid audio format.")
@@ -29,39 +29,36 @@ def process_audio(file_path, sr=22050, duration=5):
 
         logger.debug(f"Audio loaded successfully, length: {len(y)} samples")
 
-        # Extract MFCC features
-        logger.debug("Extracting MFCC features")
-        try:
-            mfccs = librosa.feature.mfcc(y=y, sr=sr, n_mfcc=13)
-            logger.debug(f"MFCC features shape: {mfccs.shape}")
+        # Extract features
+        features = []
 
-            # Calculate statistics over time
-            mfccs_mean = np.mean(mfccs, axis=1)
-            mfccs_std = np.std(mfccs, axis=1)
+        if mfcc:
+            logger.debug("Extracting MFCC features")
+            mfccs = np.mean(librosa.feature.mfcc(y=y, sr=sr, n_mfcc=13), axis=1)
+            features.extend(mfccs)
 
-            # Extract additional features
-            logger.debug("Extracting spectral features")
-            spectral_centroids = librosa.feature.spectral_centroid(y=y, sr=sr)
-            spectral_rolloff = librosa.feature.spectral_rolloff(y=y, sr=sr)
+        if chroma:
+            logger.debug("Extracting Chroma features")
+            chroma = np.mean(librosa.feature.chroma_stft(y=y, sr=sr), axis=1)
+            features.extend(chroma)
 
-            # Combine features
-            features = np.concatenate([
-                mfccs_mean,
-                mfccs_std,
-                np.mean(spectral_centroids),
-                np.mean(spectral_rolloff)
-            ])
+        if mel:
+            logger.debug("Extracting Mel spectrogram")
+            mel = np.mean(librosa.feature.melspectrogram(y=y, sr=sr), axis=1)
+            features.extend(mel)
 
-            features_reshaped = features.reshape(1, -1)  # Reshape for sklearn compatibility
-            logger.info(f"Feature extraction completed successfully. Feature vector shape: {features_reshaped.shape}")
+        features = np.array(features)
+        logger.info(f"Feature extraction completed successfully. Feature vector shape: {features.shape}")
 
-            return features_reshaped
-
-        except Exception as e:
-            logger.error(f"Error during feature extraction: {str(e)}")
-            raise ValueError("Failed to extract audio features. The file might be corrupted or in an unsupported format.")
+        return features.reshape(1, -1)  # Reshape for model compatibility
 
     except Exception as e:
         logger.error(f"Error processing audio file: {str(e)}")
         logger.exception("Detailed audio processing error:")
-        raise
+        raise ValueError("Failed to extract audio features. The file might be corrupted or in an unsupported format.")
+
+def process_audio(file_path):
+    """
+    Wrapper function to maintain compatibility with existing code
+    """
+    return extract_features(file_path)
