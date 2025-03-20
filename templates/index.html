@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="text-center mb-0">Audio Scream Detection</h2>
+            </div>
+            <div class="card-body">
+                <form id="uploadForm" class="mb-4">
+                    <div class="mb-3">
+                        <label for="audioFile" class="form-label">Upload Audio File</label>
+                        <input type="file" class="form-control" id="audioFile" accept=".wav,.mp3,.ogg" required>
+                        <div class="form-text">Supported formats: WAV, MP3, OGG (max 16MB)</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="analyzeBtn">
+                        <i class="fa fa-analyze"></i> Analyze Audio
+                    </button>
+                </form>
+
+                <div id="results" class="d-none">
+                    <h4>Analysis Results</h4>
+                    <div class="alert" id="resultAlert" role="alert">
+                        <div id="resultText"></div>
+                        <div id="confidenceText" class="mt-2"></div>
+                    </div>
+                </div>
+
+                <div id="error" class="alert alert-danger d-none" role="alert">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
