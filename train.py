@@ -61,8 +61,8 @@ def main():
     logger.info("Starting model training...")
 
     # Define dataset directories
-    scream_dir = 'dataset/scream/positive'
-    non_scream_dir = 'dataset/non_scream/negative'
+    scream_dir = 'dataset/positive/positive'
+    non_scream_dir = 'dataset/negative/negative'
 
     # Check if dataset exists
     if not os.path.exists(scream_dir) or not os.path.exists(non_scream_dir):
