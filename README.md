@@ -2,73 +2,159 @@
 
 An AI-powered audio surveillance system for detecting human screams using Flask and Machine Learning, designed for public safety applications.
 
-## Features
+![EchoSafe Logo](generated-icon.png)
 
-- Advanced audio analysis for human scream detection
-- User-friendly web interface for uploading and analyzing audio files
-- Pre-trained ML model using TensorFlow/Keras
-- Support for multiple audio formats (WAV, MP3, OGG)
-- Real-time analysis results with confidence scores
+## 🚀 Features
 
-## Setup
+- **Advanced Audio Analysis**: Machine learning-based human scream detection
+- **User-Friendly Web Interface**: Simple upload and analyze functionality
+- **Pre-trained ML Model**: Ready-to-use TensorFlow/Keras model
+- **Multiple Audio Formats**: Support for WAV, MP3, and OGG files
+- **Real-time Results**: Instant analysis with confidence scores
+- **Cross-Platform**: Works on Windows, macOS, and Linux
 
-1. The project is configured to run on Replit. Just click Run to start the application.
+## 🛠️ Technology Stack
 
-2. Dataset structure:
-   - `dataset/positive/positive/` - Audio files containing human screams
-   - `dataset/negative/negative/` - Audio files without screams (background noise, speech, etc.)
+- **Backend**: Flask (Python web framework)
+- **Machine Learning**: TensorFlow/Keras
+- **Audio Processing**: librosa, soundfile
+- **Frontend**: HTML, CSS, JavaScript
+- **Data Processing**: NumPy, scikit-learn
 
-## Training the Model
+## 📋 Prerequisites
 
-To train the model with your own dataset:
+- Python 3.11 or higher
+- pip (Python package installer)
 
-1. Place your audio files in the appropriate directories:
-   - Scream audio files in `dataset/positive/positive/`
-   - Non-scream audio files in `dataset/negative/negative/`
+## ⚡ Quick Start
 
-2. Run the training script:
+### 1. Clone the Repository
+```bash
+git clone https://github.com/YOUR_USERNAME/ScreamDetector.git
+cd ScreamDetector
+```
+
+### 2. Install Dependencies
+```bash
+pip install -r requirements.txt
+```
+
+### 3. Run the Application
+```bash
+python main.py
+```
+
+### 4. Access the Web Interface
+Open your browser and go to: `http://localhost:5000`
+
+## 📁 Project Structure
+
+```
+ScreamDetector/
+├── app.py                      # Main Flask application
+├── audio_processor.py          # Audio processing and feature extraction
+├── ml_model.py                # Machine learning model implementation
+├── main.py                    # Application entry point
+├── train.py                   # Model training script
+├── scream_detection_model.keras # Pre-trained model
+├── templates/                  # HTML templates
+├── static/                     # CSS, JS, and static assets
+├── dataset/                    # Training dataset
+│   ├── positive/              # Scream audio samples
+│   └── negative/              # Non-scream audio samples
+└── README.md                  # This file
+```
+
+## 🎯 How It Works
+
+1. **Audio Upload**: Users upload audio files through the web interface
+2. **Feature Extraction**: The system extracts audio features using librosa:
+   - MFCCs (Mel-frequency cepstral coefficients)
+   - Chroma features
+   - Mel-spectrograms
+3. **ML Prediction**: The pre-trained neural network analyzes the features
+4. **Results**: Returns prediction (scream/no scream) with confidence score
+
+## 🧠 Machine Learning Model
+
+- **Architecture**: Dense neural network with dropout layers
+- **Input**: 153-dimensional feature vector
+- **Output**: Binary classification (scream/no scream)
+- **Training**: 150 epochs with Adam optimizer
+- **Performance**: High accuracy on scream detection
+
+## 📊 Dataset
+
+The model is trained on a curated dataset of:
+- **Positive samples**: Human screams, distress calls
+- **Negative samples**: Background noise, speech, music
+
+## 🔧 Customization
+
+### Training Your Own Model
 ```bash
 python train.py
 ```
 
-The trained model will be saved as `scream_detection_model.keras`.
+### Adding New Audio Samples
+1. Place scream audio files in `dataset/positive/positive/`
+2. Place non-scream audio files in `dataset/negative/negative/`
+3. Retrain the model using `train.py`
 
-## Running the Application
+## 🌐 API Endpoints
 
-1. Click the Run button on Replit to start the application.
-2. Access the web interface through your Replit URL.
-3. Upload an audio file using the web interface.
-4. The system will analyze the audio and display whether a scream was detected along with a confidence score.
-5. Use the web interface to test multiple audio files as needed.
+- `GET /` - Main web interface
+- `POST /analyze` - Audio analysis endpoint
 
-## Technical Details
+## 📝 Configuration
 
-### Machine Learning Implementation
-- Feature extraction using librosa (MFCCs, chroma, mel-spectrograms)
-- Neural network classification using TensorFlow/Keras
-- Dense layers with dropout for regularization
-- Binary classification (scream/no scream)
+- **Max file size**: 16MB
+- **Supported formats**: WAV, MP3, OGG
+- **Port**: 5000 (configurable in main.py)
 
-### Audio Processing
-- Multi-format audio support (WAV, MP3, OGG)
-- Audio feature extraction focusing on spectral properties
-- Time-domain analysis converted to frequency-domain features
+## 🚨 Troubleshooting
 
-## File Structure
+### Common Issues
 
-- `app.py` - Main Flask application with routes and API endpoints
-- `audio_processor.py` - Audio processing and feature extraction using librosa
-- `ml_model.py` - Machine learning model implementation (TensorFlow/Keras)
-- `main.py` - Entry point for the application
-- `train.py` - Script for training the model with the provided dataset
-- `templates/` - HTML templates for the web interface
-- `static/js/main.js` - Frontend JavaScript for handling file uploads
-- `dataset/` - Training dataset with positive (scream) and negative (non-scream) samples
+1. **"Module not found" errors**
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-## Notes
+2. **Port already in use**
+   - Wait a moment and try again
+   - Or change the port in `main.py`
 
-- Maximum file size: 16MB
-- Supported audio formats: WAV, MP3, OGG
-- Model training requires both positive (scream) and negative (non-scream) samples
-- The system provides both classification results and confidence scores
-- The model has been pre-trained with your provided dataset
+3. **Model loading errors**
+   - Ensure `scream_detection_model.keras` is present
+   - Check file permissions
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🙏 Acknowledgments
+
+- Audio processing libraries: librosa, soundfile
+- Machine learning framework: TensorFlow/Keras
+- Web framework: Flask
+- Audio dataset contributors
+
+## 📞 Support
+
+If you encounter any issues or have questions:
+1. Check the troubleshooting section above
+2. Open an issue on GitHub
+3. Review the logs in your terminal
+
+---
+
+**Note**: This system is designed for educational and research purposes. Always ensure compliance with local laws and regulations when deploying audio surveillance systems.

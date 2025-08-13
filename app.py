@@ -13,7 +13,8 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SESSION_SECRET")
 
 # Configure upload settings
-UPLOAD_FOLDER = '/tmp'
+import tempfile
+UPLOAD_FOLDER = tempfile.gettempdir()
 ALLOWED_EXTENSIONS = {'wav', 'mp3', 'ogg'}
 
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
